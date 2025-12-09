@@ -1,0 +1,33 @@
+:root {
+  --primary-color: #2563eb;
+  --secondary-color: #64748b;
+  --background-light: #f8fafc;
+  --text-light: #0f172a;
+  --card-light: #ffffff;
+  --border-light: #e2e8f0;
+  --background-dark: #0f172a;
+  --text-dark: #f8fafc;
+  --card-dark: #1e293b;
+  --border-dark: #334155;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+body.light {
+  background-color: var(--background-light);
+  color: var(--text-light);
+}
+
+body.dark {
+  background-color: var(--background-dark);
+  color: var(--text-dark);
+}
