@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template, send_from_directory
 from flask_cors import CORS
 import numpy as np
 import pandas as pd
@@ -6,9 +6,10 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.svm import SVR
 import joblib
 import math
+import os
 from geopy.distance import geodesic
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='dist')
 CORS(app)  # Enable CORS for all routes
 
 # Sample data for training models (in a real app, this would come from a database)
@@ -103,6 +104,19 @@ def calculate_fuel_efficiency(vehicle_type, distance, traffic_level):
     }.get(traffic_level, 1.0)
     
     return (base_efficiency * traffic_impact)
+
+@app.route('/')
+def index():
+    """Serve the frontend application"""
+    return send_from_directory(app.static_folder, 'index.html')
+
+@app.route('/<path:path>')
+def serve_static(path):
+    """Serve static files"""
+    if os.path.exists(os.path.join(app.static_folder, path)):
+        return send_from_directory(app.static_folder, path)
+    else:
+        return send_from_directory(app.static_folder, 'index.html')
 
 @app.route('/api/health', methods=['GET'])
 def health_check():

@@ -24,8 +24,8 @@ L.Icon.Default.mergeOptions({
 const MapView = ({ routes, predictions, theme }) => {
   const mapRef = useRef();
 
-  // Default center (New York City)
-  const defaultCenter = [40.7128, -74.006];
+  // Default center (Bengaluru)
+  const defaultCenter = [12.9716, 77.5946];
   const defaultZoom = 10;
 
   // Traffic color mapping
@@ -66,6 +66,18 @@ const MapView = ({ routes, predictions, theme }) => {
       tileLayer.addTo(map);
     }
   }, [theme]);
+
+  // Auto-fit bounds when routes change
+  useEffect(() => {
+    if (mapRef.current && routes.length > 0) {
+      const map = mapRef.current;
+      const allCoords = routes.flatMap((route) => route.coords);
+      if (allCoords.length > 0) {
+        const bounds = L.latLngBounds(allCoords.map((c) => [c.lat, c.lng]));
+        map.fitBounds(bounds, { padding: [50, 50] });
+      }
+    }
+  }, [routes]);
 
   return (
     <div className="map-view">
@@ -115,6 +127,16 @@ const MapView = ({ routes, predictions, theme }) => {
                 <p>
                   <strong>Fuel Needed:</strong> {route.fuelNeeded} liters
                 </p>
+                {route.roadType && (
+                  <p>
+                    <strong>Road Type:</strong> {route.roadType}
+                  </p>
+                )}
+                {route.weather && (
+                  <p>
+                    <strong>Weather:</strong> {route.weather}
+                  </p>
+                )}
               </div>
             </Popup>
           </Polyline>
@@ -139,12 +161,13 @@ const MapView = ({ routes, predictions, theme }) => {
 
         {/* Render traffic prediction markers */}
         {predictions.map((prediction) => {
-          // For demo purposes, we'll place markers randomly around NYC
-          const offset = (Math.random() - 0.5) * 0.1;
-          const position = [
-            defaultCenter[0] + offset,
-            defaultCenter[1] + offset,
-          ];
+          // Use prediction coords if available, otherwise random offset around default center
+          const position = prediction.coords
+            ? prediction.coords
+            : [
+                defaultCenter[0] + (Math.random() - 0.5) * 0.1,
+                defaultCenter[1] + (Math.random() - 0.5) * 0.1,
+              ];
 
           return (
             <Marker
